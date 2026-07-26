@@ -7,7 +7,7 @@ local S = core.get_translator("digisprite")
 
 local CHN_FORMSPEC = "field[channel;" .. core.formspec_escape(core.translate("digilines", "Channel")) .. ";${channel}]"
 
-local function update_display(pos, node)
+local function update_display(pos, node, forced)
     local obj
 
     do
@@ -25,6 +25,7 @@ local function update_display(pos, node)
 
     if not obj then
         obj = core.add_entity(pos, "digisprite:image")
+        forced = true
     end
 
     local meta = core.get_meta(pos)
@@ -54,6 +55,34 @@ local function update_display(pos, node)
         vz = 1
     end
 
+    if not forced then
+        local old_texture_front = meta:get_string("old_texture_front")
+        local old_texture_back = meta:get_string("old_texture_back")
+        local old_vx = meta:get_float("old_vx")
+        local old_vy = meta:get_float("old_vy")
+        local old_vz = meta:get_float("old_vz")
+
+        if
+            old_texture_front == texture_front
+            and old_texture_back == texture_back
+            and old_vx == vx
+            and old_vy == vy
+            and old_vz == vz
+        then
+            return
+        end
+
+        meta:set_string("old_texture_front", old_texture_front)
+        meta:set_string("old_texture_back", old_texture_back)
+        meta:set_string("old_vx", old_vx)
+        meta:set_string("old_vy", old_vy)
+        meta:set_string("old_vz", old_vz)
+    end
+
+    if texture_back == texture_front then
+        texture_back = nil
+    end
+
     local fdir = core.facedir_to_dir(node and node.param2 or core.get_node(pos).param2)
     obj:set_properties({
         visual_size = { x = vx, y = vy, z = vz },
@@ -67,7 +96,7 @@ local function on_construct(pos)
     local meta = core.get_meta(pos)
     meta:set_string("formspec", CHN_FORMSPEC)
 
-    update_display(pos)
+    update_display(pos, nil, true)
 end
 
 local function on_destruct(pos)
@@ -97,7 +126,7 @@ if core.global_exists("screwdriver") then
             return false
         end
 
-        update_display(pos, { param2 = new_param2 })
+        update_display(pos, { param2 = new_param2 }, true)
     end
 end
 
@@ -233,5 +262,7 @@ core.register_lbm({
     label = "Respawn/upgrade digisprite entities",
     nodenames = { "group:digisprite", },
     run_at_every_load = true,
-    action = update_display,
+    action = function(pos, node)
+        return update_display(pos, node, true)
+    end,
 })
