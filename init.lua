@@ -71,13 +71,13 @@ local function update_display(pos, node, forced)
         then
             return
         end
-
-        meta:set_string("old_texture_front", old_texture_front)
-        meta:set_string("old_texture_back", old_texture_back)
-        meta:set_string("old_vx", old_vx)
-        meta:set_string("old_vy", old_vy)
-        meta:set_string("old_vz", old_vz)
     end
+
+    meta:set_string("old_texture_front", texture_front)
+    meta:set_string("old_texture_back", texture_back)
+    meta:set_string("old_vx", vx)
+    meta:set_string("old_vy", vy)
+    meta:set_string("old_vz", vz)
 
     if texture_back == texture_front then
         texture_back = nil
