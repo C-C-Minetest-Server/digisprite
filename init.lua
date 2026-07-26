@@ -79,6 +79,20 @@ local function update_display(pos, node, forced)
     meta:set_string("old_vy", vy)
     meta:set_string("old_vz", vz)
 
+    meta:mark_as_private({
+        "texture_front",
+        "texture_back",
+        "vx",
+        "vy",
+        "vz",
+
+        "old_texture_front",
+        "old_texture_back",
+        "old_vx",
+        "old_vy",
+        "old_vz",
+    })
+
     if texture_back == texture_front then
         texture_back = nil
     end
