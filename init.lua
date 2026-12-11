@@ -25,6 +25,7 @@ local function update_display(pos, node, forced)
 
     if not obj then
         obj = core.add_entity(pos, "digisprite:image")
+        obj:set_armor_groups({immortal=1})
         forced = true
     end
 
@@ -247,7 +248,7 @@ core.register_entity("digisprite:image", {
 core.register_node("digisprite:digisprite", {
     description = S("Digilines Texture Display"),
     tiles = { "digisprite_pixel.png", },
-    groups = { cracky = 3, digisprite = 1, },
+    groups = { cracky = 3, digisprite = 1, not_blocking_trains = 1 },
     paramtype = "light",
     paramtype2 = "facedir",
     on_rotate = on_rotate,
